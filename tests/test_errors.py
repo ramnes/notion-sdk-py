@@ -483,6 +483,23 @@ def test_validate_request_path_allows_valid_paths():
     # Simple API paths
     validate_request_path("v1/users")
     validate_request_path("databases")
+    # Encoded "?" and "#" inside an ID stay allowed
+    validate_request_path("users/%3F")
+    validate_request_path("users/%23")
+    validate_request_path("users/%3f")
+
+
+def test_validate_request_path_rejects_raw_query_and_fragment():
+    """Test validate_request_path rejects raw '?' and '#' characters."""
+    with pytest.raises(InvalidPathParameterError) as exc_info:
+        validate_request_path("users?page_size=10")
+    assert "?" in str(exc_info.value)
+    assert "users?page_size=10" in str(exc_info.value)
+
+    with pytest.raises(InvalidPathParameterError) as exc_info:
+        validate_request_path("users/abc#frag")
+    assert "#" in str(exc_info.value)
+    assert "users/abc#frag" in str(exc_info.value)
 
 
 def test_validate_request_path_rejects_literal_path_traversal():

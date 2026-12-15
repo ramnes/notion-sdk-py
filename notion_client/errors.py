@@ -130,7 +130,8 @@ class RequestTimeoutError(NotionClientErrorBase):
 
 class InvalidPathParameterError(NotionClientErrorBase):
     """Error thrown when a path parameter contains invalid characters such as
-    path traversal sequences (..) that could alter the intended API endpoint."""
+    path traversal sequences (..) or a raw "?" or "#" that could alter the
+    intended API endpoint."""
 
     code: ClientErrorCode = ClientErrorCode.InvalidPathParameter
 
@@ -151,9 +152,24 @@ class InvalidPathParameterError(NotionClientErrorBase):
 
 
 def validate_request_path(path: str) -> None:
-    """Validates that a request path does not contain path traversal sequences.
-    Raises InvalidPathParameterError if the path contains ".." segments,
-    including URL-encoded variants like %2e%2e."""
+    """Validates that a request path cannot alter the intended API endpoint.
+    Raises InvalidPathParameterError if the path contains a raw "?" or "#"
+    (pass query parameters separately, and encode "?" or "#" inside an ID
+    as %3F or %23), or ".." segments, including URL-encoded variants
+    like %2e%2e."""
+
+    # Check for a raw query string or fragment, which would change which
+    # endpoint receives the request. Encoded %3F / %23 stay allowed.
+    if "?" in path:
+        raise InvalidPathParameterError(
+            f'Request path "{path}" contains a raw "?"; pass query '
+            "parameters separately, or encode it as %3F"
+        )
+
+    if "#" in path:
+        raise InvalidPathParameterError(
+            f'Request path "{path}" contains a raw "#"; encode it as %23'
+        )
 
     # Check for literal path traversal
     if ".." in path:
