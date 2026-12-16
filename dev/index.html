@@ -17,7 +17,7 @@
       
       
       <link rel="icon" href="assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
     
     
       
@@ -1624,6 +1624,9 @@ pre-built families of methods, call the <code>request()</code> method. For examp
 
 <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
 </code></pre></div>
+<p>Pass query parameters with <code>query</code>, not in <code>path</code>. <code>request()</code> throws
+<code>InvalidPathParameterError</code> if <code>path</code> contains <code>..</code> or a raw <code>?</code> or <code>#</code>.
+Percent-encode <code>?</code> and <code>#</code> when they are part of an ID.</p>
 <blockquote>
 <p>[!TIP]
 Usually, making custom requests with <code>notion.request()</code> isn't necessary, but

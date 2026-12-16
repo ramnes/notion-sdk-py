@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.2">
     
     
       
@@ -2216,17 +2216,7 @@ a properly-formatted error.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>notion_client/errors.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">241</span>
-<span class="normal">242</span>
-<span class="normal">243</span>
-<span class="normal">244</span>
-<span class="normal">245</span>
-<span class="normal">246</span>
-<span class="normal">247</span>
-<span class="normal">248</span>
-<span class="normal">249</span>
-<span class="normal">250</span>
-<span class="normal">251</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">251</span>
 <span class="normal">252</span>
 <span class="normal">253</span>
 <span class="normal">254</span>
@@ -2247,7 +2237,17 @@ a properly-formatted error.</p>
 <span class="normal">269</span>
 <span class="normal">270</span>
 <span class="normal">271</span>
-<span class="normal">272</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">UnknownHTTPResponseError</span><span class="p">(</span><span class="n">HTTPResponseError</span><span class="p">):</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">UnknownHTTPResponseError</span><span class="p">(</span><span class="n">HTTPResponseError</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Error thrown if an API call responds with an unknown error code, or does not respond with</span>
 <span class="sd">    a properly-formatted error.</span>
 <span class="sd">    """</span>
@@ -2315,9 +2315,9 @@ a properly-formatted error.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Validates that a request path does not contain path traversal sequences.
+        <p>Validates that a request path cannot change which endpoint it targets.
 Raises InvalidPathParameterError if the path contains ".." segments,
-including URL-encoded variants like %2e%2e.</p>
+including URL-encoded variants like %2e%2e, or a raw "?" or "#".</p>
 
 
             <details class="mkdocstrings-source">
@@ -2340,15 +2340,35 @@ including URL-encoded variants like %2e%2e.</p>
 <span class="normal">168</span>
 <span class="normal">169</span>
 <span class="normal">170</span>
-<span class="normal">171</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_request_path</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Validates that a request path does not contain path traversal sequences.</span>
+<span class="normal">171</span>
+<span class="normal">172</span>
+<span class="normal">173</span>
+<span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_request_path</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Validates that a request path cannot change which endpoint it targets.</span>
 <span class="sd">    Raises InvalidPathParameterError if the path contains ".." segments,</span>
-<span class="sd">    including URL-encoded variants like %2e%2e."""</span>
+<span class="sd">    including URL-encoded variants like %2e%2e, or a raw "?" or "#"."""</span>
 
     <span class="c1"># Check for literal path traversal</span>
     <span class="k">if</span> <span class="s2">".."</span> <span class="ow">in</span> <span class="n">path</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">InvalidPathParameterError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s1">'Request path "</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s1">" contains path traversal sequence ".."'</span>
+        <span class="p">)</span>
+
+    <span class="c1"># The URL parser ends the path at a raw "?" or "#". A path parameter that</span>
+    <span class="c1"># holds one would turn the rest of the endpoint path into a query string or</span>
+    <span class="c1"># an unsent fragment, so the request would reach a different endpoint.</span>
+    <span class="k">if</span> <span class="s2">"?"</span> <span class="ow">in</span> <span class="n">path</span> <span class="ow">or</span> <span class="s2">"#"</span> <span class="ow">in</span> <span class="n">path</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">InvalidPathParameterError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s1">'Request path "</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s1">" contains a "?" or "#" character. '</span>
+            <span class="s2">"Percent-encode it in path parameters, and pass query "</span>
+            <span class="s2">"parameters with `query`."</span>
         <span class="p">)</span>
 
     <span class="c1"># Check for URL-encoded path traversal (%2e = '.')</span>
