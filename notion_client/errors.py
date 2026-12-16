@@ -130,8 +130,7 @@ class RequestTimeoutError(NotionClientErrorBase):
 
 class InvalidPathParameterError(NotionClientErrorBase):
     """Error thrown when a path parameter contains invalid characters such as
-    path traversal sequences (..) or a raw "?" or "#" that could alter the
-    intended API endpoint."""
+    path traversal sequences (..) that could alter the intended API endpoint."""
 
     code: ClientErrorCode = ClientErrorCode.InvalidPathParameter
 
@@ -152,29 +151,24 @@ class InvalidPathParameterError(NotionClientErrorBase):
 
 
 def validate_request_path(path: str) -> None:
-    """Validates that a request path cannot alter the intended API endpoint.
-    Raises InvalidPathParameterError if the path contains a raw "?" or "#"
-    (pass query parameters separately, and encode "?" or "#" inside an ID
-    as %3F or %23), or ".." segments, including URL-encoded variants
-    like %2e%2e."""
-
-    # Check for a raw query string or fragment, which would change which
-    # endpoint receives the request. Encoded %3F / %23 stay allowed.
-    if "?" in path:
-        raise InvalidPathParameterError(
-            f'Request path "{path}" contains a raw "?"; pass query '
-            "parameters separately, or encode it as %3F"
-        )
-
-    if "#" in path:
-        raise InvalidPathParameterError(
-            f'Request path "{path}" contains a raw "#"; encode it as %23'
-        )
+    """Validates that a request path cannot change which endpoint it targets.
+    Raises InvalidPathParameterError if the path contains ".." segments,
+    including URL-encoded variants like %2e%2e, or a raw "?" or "#"."""
 
     # Check for literal path traversal
     if ".." in path:
         raise InvalidPathParameterError(
             f'Request path "{path}" contains path traversal sequence ".."'
+        )
+
+    # The URL parser ends the path at a raw "?" or "#". A path parameter that
+    # holds one would turn the rest of the endpoint path into a query string or
+    # an unsent fragment, so the request would reach a different endpoint.
+    if "?" in path or "#" in path:
+        raise InvalidPathParameterError(
+            f'Request path "{path}" contains a "?" or "#" character. '
+            "Percent-encode it in path parameters, and pass query "
+            "parameters with `query`."
         )
 
     # Check for URL-encoded path traversal (%2e = '.')

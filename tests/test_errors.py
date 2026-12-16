@@ -493,13 +493,19 @@ def test_validate_request_path_rejects_raw_query_and_fragment():
     """Test validate_request_path rejects raw '?' and '#' characters."""
     with pytest.raises(InvalidPathParameterError) as exc_info:
         validate_request_path("users?page_size=10")
-    assert "?" in str(exc_info.value)
-    assert "users?page_size=10" in str(exc_info.value)
+    assert str(exc_info.value) == (
+        'Request path "users?page_size=10" contains a "?" or "#" character. '
+        "Percent-encode it in path parameters, and pass query "
+        "parameters with `query`."
+    )
 
     with pytest.raises(InvalidPathParameterError) as exc_info:
         validate_request_path("users/abc#frag")
-    assert "#" in str(exc_info.value)
-    assert "users/abc#frag" in str(exc_info.value)
+    assert str(exc_info.value) == (
+        'Request path "users/abc#frag" contains a "?" or "#" character. '
+        "Percent-encode it in path parameters, and pass query "
+        "parameters with `query`."
+    )
 
 
 def test_validate_request_path_rejects_literal_path_traversal():
