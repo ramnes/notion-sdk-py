@@ -374,6 +374,10 @@ response = notion.request(
 print(json.dumps(response, indent=2))
 ```
 
+Pass query parameters with `query`, not in `path`. `request()` throws
+`InvalidPathParameterError` if `path` contains `..` or a raw `?` or `#`.
+Percent-encode `?` and `#` when they are part of an ID.
+
 > [!TIP]
 > Usually, making custom requests with `notion.request()` isn't necessary, but
 > can be helpful in some cases, e.g. when upgrading your [Notion API version](https://developers.notion.com/reference/versioning)

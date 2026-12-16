@@ -151,14 +151,24 @@ class InvalidPathParameterError(NotionClientErrorBase):
 
 
 def validate_request_path(path: str) -> None:
-    """Validates that a request path does not contain path traversal sequences.
+    """Validates that a request path cannot change which endpoint it targets.
     Raises InvalidPathParameterError if the path contains ".." segments,
-    including URL-encoded variants like %2e%2e."""
+    including URL-encoded variants like %2e%2e, or a raw "?" or "#"."""
 
     # Check for literal path traversal
     if ".." in path:
         raise InvalidPathParameterError(
             f'Request path "{path}" contains path traversal sequence ".."'
+        )
+
+    # The URL parser ends the path at a raw "?" or "#". A path parameter that
+    # holds one would turn the rest of the endpoint path into a query string or
+    # an unsent fragment, so the request would reach a different endpoint.
+    if "?" in path or "#" in path:
+        raise InvalidPathParameterError(
+            f'Request path "{path}" contains a "?" or "#" character. '
+            "Percent-encode it in path parameters, and pass query "
+            "parameters with `query`."
         )
 
     # Check for URL-encoded path traversal (%2e = '.')
