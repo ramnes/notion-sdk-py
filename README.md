@@ -271,6 +271,7 @@ The following functions can distinguish between full and partial API responses.
 | `is_full_data_source`         | Determine whether an object is a full [Data source object](https://developers.notion.com/reference/data-source)                                                                |
 | `is_full_page_or_data_source` | Determine whether an object is a full [Page object](https://developers.notion.com/reference/page) or [Data source object](https://developers.notion.com/reference/data-source) |
 | `is_full_user`                | Determine whether an object is a full [User object](https://developers.notion.com/reference/user)                                                                              |
+| `is_group`                    | Determine whether an object is a permission group object, as returned in `people` properties                                                                                    |
 | `is_full_comment`             | Determine whether an object is a full [Comment object](https://developers.notion.com/reference/comment-object)                                                                 |
 <!-- markdownlint-enable -->
 

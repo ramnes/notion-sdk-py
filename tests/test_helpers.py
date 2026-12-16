@@ -23,6 +23,7 @@ from notion_client.helpers import (
     is_full_page,
     is_full_page_or_data_source,
     is_full_user,
+    is_group,
     is_mention_rich_text_item_response,
     is_text_rich_text_item_response,
     iterate_data_source_templates,
@@ -216,6 +217,24 @@ def test_is_full_page_or_data_source_with_partial_response():
     }
     assert not is_full_page_or_data_source(partial_page)
     assert not is_full_page_or_data_source(partial_data_source)
+
+
+def test_is_group():
+    group = {"object": "group", "id": "group-id", "name": "Editors"}
+    assert is_group(group)
+    assert not is_group({"object": "user", "id": "user-id", "type": "person"})
+    assert not is_group({"id": "user-id"})
+
+
+def test_is_full_user_with_group_response():
+    # Permission groups can appear in `people` properties; they are not users.
+    group = {"object": "group", "id": "group-id", "name": "Editors"}
+    assert not is_full_user(group)
+
+
+def test_is_full_user_with_partial_response():
+    assert not is_full_user({"object": "user", "id": "user-id"})
+    assert is_full_user({"object": "user", "id": "user-id", "type": "person"})
 
 
 @pytest.mark.vcr()

@@ -117,8 +117,17 @@ def is_full_page_or_data_source(response: Dict[Any, Any]) -> bool:
 
 
 def is_full_user(response: Dict[Any, Any]) -> bool:
-    """Return `True` if response is a full user."""
-    return "type" in response
+    """Return `True` if response is a full user.
+
+    Permission group objects, which can appear in `people` properties,
+    are not users and return `False`; use `is_group` to detect them.
+    """
+    return response.get("object") != "group" and "type" in response
+
+
+def is_group(response: Dict[Any, Any]) -> bool:
+    """Return `True` if response is a permission group object."""
+    return response.get("object") == "group"
 
 
 def is_full_comment(response: Dict[Any, Any]) -> bool:
