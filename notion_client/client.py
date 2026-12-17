@@ -5,8 +5,11 @@ import base64
 import logging
 import math
 import random
+import shutil
+import tempfile
 import time
 from abc import abstractmethod
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from email.utils import parsedate_to_datetime
 from types import TracebackType
@@ -208,6 +211,38 @@ class BaseClient:
             headers=headers,
         )
 
+    def _prepare_form_data_for_retries(
+        self, form_data: Optional[Dict[Any, Any]], stack: ExitStack
+    ) -> Optional[Dict[Any, Any]]:
+        """Buffer non-seekable uploads so a retry sends the original file bytes."""
+        if not form_data or self._max_retries == 0:
+            return form_data
+
+        prepared = form_data.copy()
+        for key, value in form_data.items():
+            file_tuple = isinstance(value, tuple) and len(value) >= 2
+            stream = value[1] if file_tuple else value
+            if not hasattr(stream, "read"):
+                continue
+
+            try:
+                stream.seek(0)
+                continue
+            except (AttributeError, OSError, ValueError):
+                pass
+
+            buffered = stack.enter_context(
+                tempfile.SpooledTemporaryFile(max_size=8 * 1024 * 1024)
+            )
+            shutil.copyfileobj(stream, buffered)
+            buffered.seek(0)
+            if file_tuple:
+                prepared[key] = (value[0], buffered, *value[2:])
+            else:
+                prepared[key] = (getattr(stream, "name", "upload"), buffered)
+
+        return prepared
+
     def _parse_response(self, response: Response) -> Any:
         try:
             response.raise_for_status()
@@ -376,7 +411,9 @@ class Client(BaseClient):
         """Send an HTTP request."""
         validate_request_path(path)
         self.logger.info(f"{method} {self.client.base_url}{path}")
-        return self._execute_with_retry(method, path, query, body, form_data, auth)
+        with ExitStack() as stack:
+            form_data = self._prepare_form_data_for_retries(form_data, stack)
+            return self._execute_with_retry(method, path, query, body, form_data, auth)
 
     def _execute_with_retry(
         self,
@@ -465,9 +502,11 @@ class AsyncClient(BaseClient):
         """Send an HTTP request asynchronously."""
         validate_request_path(path)
         self.logger.info(f"{method} {self.client.base_url}{path}")
-        return await self._execute_with_retry(
-            method, path, query, body, form_data, auth
-        )
+        with ExitStack() as stack:
+            form_data = self._prepare_form_data_for_retries(form_data, stack)
+            return await self._execute_with_retry(
+                method, path, query, body, form_data, auth
+            )
 
     async def _execute_with_retry(
         self,
