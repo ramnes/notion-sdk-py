@@ -9,10 +9,12 @@ invalidate the signature.
 """
 
 import hmac
+import re
 from hashlib import sha256
 from typing import Optional, Union
 
 _SIGNATURE_PREFIX = "sha256="
+_SIGNATURE_PATTERN = re.compile(rf"{_SIGNATURE_PREFIX}[0-9a-fA-F]{{64}}")
 
 
 def sign_webhook_payload(body: Union[str, bytes], verification_token: str) -> str:
@@ -39,7 +41,7 @@ def verify_webhook_signature(
     Returns ``False`` (rather than raising) for any malformed input so the
     caller can respond with a single 401/403 path.
     """
-    if not isinstance(signature, str) or not signature.startswith(_SIGNATURE_PREFIX):
+    if not isinstance(signature, str) or not _SIGNATURE_PATTERN.fullmatch(signature):
         return False
     expected = sign_webhook_payload(body, verification_token)
-    return hmac.compare_digest(signature, expected)
+    return hmac.compare_digest(signature.lower(), expected)
