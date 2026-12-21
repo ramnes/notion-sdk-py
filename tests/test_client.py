@@ -68,6 +68,21 @@ def internal_server_error_response() -> httpx.Response:
     return _mock_http_response(500, "internal_server_error", "Internal error")
 
 
+def bare_gateway_error_response(
+    status_code: int, retry_after: Optional[str] = None
+) -> httpx.Response:
+    return _mock_http_response(
+        status_code,
+        retry_after=retry_after,
+        headers={"content-type": "text/html"},
+        raw_content=b"<html>Bad gateway</html>",
+    )
+
+
+def gateway_timeout_response() -> httpx.Response:
+    return _mock_http_response(504, "gateway_timeout", "Gateway timeout")
+
+
 def service_unavailable_response() -> httpx.Response:
     return _mock_http_response(503, "service_unavailable", "Service unavailable")
 
@@ -584,6 +599,62 @@ def test_retries_get_on_internal_server_error(mock_sleep):
     with patch.object(client.client, "send", side_effect=responses):
         assert client.request(f"blocks/{str(uuid.uuid4())}", "GET") == {}
         assert client.client.send.call_count == 2
+
+
+@pytest.mark.parametrize(
+    "error_response",
+    [
+        bare_gateway_error_response(502),
+        bare_gateway_error_response(504),
+        gateway_timeout_response(),
+    ],
+    ids=["bare 502", "bare 504", "gateway_timeout"],
+)
+@patch("time.sleep", return_value=None)
+def test_retries_get_on_gateway_error(mock_sleep, error_response):
+    client = Client(retry=RetryOptions(max_retries=2, initial_retry_delay_ms=1000))
+    responses = [error_response, success_response()]
+    with patch.object(client.client, "send", side_effect=responses):
+        assert client.request("blocks/test", "GET") == {}
+        assert client.client.send.call_count == 2
+
+
+@patch("time.sleep", return_value=None)
+def test_respects_retry_after_on_bare_gateway_error(mock_sleep):
+    client = Client(retry=RetryOptions(max_retries=2))
+    responses = [bare_gateway_error_response(502, "10"), success_response()]
+    with patch.object(client.client, "send", side_effect=responses):
+        assert client.request("blocks/test", "GET") == {}
+        mock_sleep.assert_called_once_with(10.0)
+
+
+@pytest.mark.parametrize(
+    "method, error_response",
+    [
+        ("DELETE", bare_gateway_error_response(504)),
+        ("PATCH", gateway_timeout_response()),
+        ("POST", bare_gateway_error_response(502)),
+        ("GET", bare_gateway_error_response(403)),
+    ],
+    ids=["DELETE bare 504", "PATCH gateway_timeout", "POST bare 502", "GET bare 403"],
+)
+@patch("time.sleep", return_value=None)
+def test_only_retries_gateway_errors_for_get(mock_sleep, method, error_response):
+    client = Client(retry=RetryOptions(max_retries=2, initial_retry_delay_ms=1000))
+    with patch.object(client.client, "send", return_value=error_response):
+        with pytest.raises((APIResponseError, UnknownHTTPResponseError)):
+            client.request("blocks/test", method)
+        assert client.client.send.call_count == 1
+
+
+@patch("asyncio.sleep", return_value=None)
+async def test_async_retries_get_on_bare_gateway_error(mock_sleep):
+    client = AsyncClient(retry=RetryOptions(max_retries=2))
+    responses = [bare_gateway_error_response(502, "10"), success_response()]
+    with patch.object(client.client, "send", side_effect=responses):
+        assert await client.request("blocks/test", "GET") == {}
+        assert client.client.send.call_count == 2
+        mock_sleep.assert_called_once_with(10.0)
 
 
 @patch("asyncio.sleep", return_value=None)

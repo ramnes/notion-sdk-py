@@ -176,7 +176,7 @@ These options are all keys in the single constructor parameter.
 | `timeout_ms` | `DEFAULT_TIMEOUT_MS`        | `int`             | Number of milliseconds to wait before emitting a `RequestTimeoutError`                                                                    |
 | `base_url`   | `DEFAULT_BASE_URL`          | `string`          | The root URL for sending API requests. This can be changed to test with a mock server.                                                    |
 | `logger`     | Log to console              | `logging.Logger`  | A custom logger.                                                                                                                          |
-| `retry`      | See [constants](#constants) | `RetryOptions`    | Configuration for automatic retries on rate limits (429), service overloads (529), and server errors (500, 503). See [Automatic retries](#automatic-retries) below. |
+| `retry`      | See [constants](#constants) | `RetryOptions`    | Configuration for automatic retries on rate limits (429), service overloads (529), and server errors (500, 502, 503, 504). See [Automatic retries](#automatic-retries) below. |
 <!-- markdownlint-enable -->
 
 ### Automatic retries
@@ -192,10 +192,13 @@ exponential back-off with jitter.
 - `internal_server_error` (HTTP 500) - Server error; retried only for GET and DELETE
 - `service_unavailable` (HTTP 503) - Service temporarily unavailable;
   retried only for GET and DELETE
+- `gateway_timeout` (HTTP 504), or an HTTP 502 or 504 from a proxy in front of the
+  API - Gateway error; retried only for GET
 
 Server errors (500, 503) are only retried for idempotent HTTP methods
-(GET, DELETE) to avoid duplicate side effects. Rate limits (429) and
-service overloads (529) are retried for all methods since the server
+(GET, DELETE) to avoid duplicate side effects. Gateway errors (502, 504) are
+only retried for GET, since the API may have finished the request. Rate limits
+(429) and service overloads (529) are retried for all methods since the server
 explicitly asks clients to retry.
 
 **Configuration:**

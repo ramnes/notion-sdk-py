@@ -44,6 +44,7 @@ from notion_client.errors import (
     is_notion_client_error,
     NotionClientError,
     RequestTimeoutError,
+    UnknownHTTPResponseError,
     validate_request_path,
 )
 from notion_client.logging import make_console_logger
@@ -252,13 +253,22 @@ class BaseClient:
         Rate limits (429) and service overloads (529) are always retryable since
         the server explicitly asks us to retry. Server errors (500, 503) are only
         retried for idempotent methods (GET, DELETE) to avoid duplicate side effects.
+        Gateway errors (502, 504) are only retried for GET: the API may have finished
+        the request, so a replayed DELETE could fail with a 404.
         """
+        # A proxy in front of the API can answer 502 or 504 without a JSON body.
+        if UnknownHTTPResponseError.is_unknown_http_response_error(error):
+            return method.upper() == "GET" and error.status in (502, 504)
+
         if not APIResponseError.is_api_response_error(error):
             return False
 
         # Server says "try again later"; retry these for every HTTP method.
         if error.code in (APIErrorCode.RateLimited, APIErrorCode.ServiceOverload):
             return True
+
+        if error.code == APIErrorCode.GatewayTimeout:
+            return method.upper() == "GET"
 
         # Server errors only retry for idempotent methods
         is_idempotent = method.upper() in ("GET", "DELETE")
@@ -276,7 +286,7 @@ class BaseClient:
         Uses retry-after header if present, otherwise exponential back-off with jitter.
         Returns delay in seconds.
         """
-        if APIResponseError.is_api_response_error(error):
+        if is_http_response_error(error):
             retry_after_ms = self._parse_retry_after_header(error.headers)
             if retry_after_ms is not None:
                 return min(retry_after_ms, self._max_retry_delay_ms) / 1000.0
