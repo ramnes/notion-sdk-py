@@ -99,6 +99,32 @@ def test_retries_file_upload_with_original_content(upload_kind):
     client.close()
 
 
+@pytest.mark.parametrize(
+    ("name", "filename"),
+    [(7, "7"), ("/tmp/uploads/sample.txt", "sample.txt")],
+)
+def test_retries_bare_non_seekable_upload_with_stream_name(name, filename):
+    payloads = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        payloads.append(request.read())
+        if len(payloads) == 1:
+            return rate_limited_response(retry_after="0")
+        return success_response()
+
+    file = NonSeekableUpload(b"hello-retry")
+    file.name = name
+    client = Client(client=httpx.Client(transport=httpx.MockTransport(handle)))
+    client.file_uploads.send(file_upload_id="upload_abc", file=file)
+
+    assert len(payloads) == 2
+    for payload in payloads:
+        assert b"hello-retry" in payload
+        assert f'filename="{filename}"'.encode() in payload
+        assert b"/tmp/uploads/" not in payload
+    client.close()
+
+
 async def test_async_retries_non_seekable_file_upload_with_original_content():
     payloads = []
 
