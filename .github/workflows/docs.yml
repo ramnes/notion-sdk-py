@@ -17,8 +17,6 @@ jobs:
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405  # v6.2.0
       - run: pip install -r requirements/docs.txt
       - run: pytest
-        env:
-          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
       - run: git config user.name 'github-actions[bot]' && git config user.email 'github-actions[bot]@users.noreply.github.com'
       - name: Publish dev docs
         if: github.ref == 'refs/heads/main'
