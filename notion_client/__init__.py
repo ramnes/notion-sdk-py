@@ -6,7 +6,7 @@ creating powerful workflows.
 For more information visit https://github.com/ramnes/notion-sdk-py.
 """
 
-from .client import AsyncClient, Client, RetryOptions
+from .client import AsyncClient, Client, ClientOptions, RetryOptions
 from .constants import (
     DEFAULT_BASE_URL,
     DEFAULT_TIMEOUT_MS,
@@ -31,6 +31,10 @@ from .errors import (
     is_http_response_error,
 )
 from .helpers import (
+    async_collect_paginated_api,
+    async_iterate_paginated_api,
+    async_collect_data_source_templates,
+    async_iterate_data_source_templates,
     collect_paginated_api,
     iterate_paginated_api,
     collect_data_source_templates,
@@ -56,6 +60,7 @@ from .webhooks import (
 __all__ = [
     "AsyncClient",
     "Client",
+    "ClientOptions",
     "RetryOptions",
     "DEFAULT_BASE_URL",
     "DEFAULT_TIMEOUT_MS",
@@ -73,6 +78,10 @@ __all__ = [
     "InvalidPathParameterError",
     "is_notion_client_error",
     "is_http_response_error",
+    "async_collect_paginated_api",
+    "async_iterate_paginated_api",
+    "async_collect_data_source_templates",
+    "async_iterate_data_source_templates",
     "collect_paginated_api",
     "iterate_paginated_api",
     "collect_data_source_templates",
