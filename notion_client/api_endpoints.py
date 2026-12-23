@@ -224,6 +224,7 @@ class DataSourcesEndpoint(Endpoint):
                 "filter",
                 "start_cursor",
                 "page_size",
+                "archive_status",
                 "is_archived",
                 "archived",
                 "in_trash",
@@ -309,6 +310,7 @@ class PagesEndpoint(Endpoint):
                 "content",
                 "children",
                 "markdown",
+                "markdown_version",
                 "template",
                 "position",
                 "notifications",
@@ -361,7 +363,7 @@ class PagesEndpoint(Endpoint):
         return self.parent.request(
             path=f"pages/{page_id}/markdown",
             method="GET",
-            query=pick(kwargs, "include_transcript"),
+            query=pick(kwargs, "include_transcript", "markdown_version"),
             auth=kwargs.get("auth"),
         )
 
@@ -376,6 +378,7 @@ class PagesEndpoint(Endpoint):
             body=pick(
                 kwargs,
                 "allow_async",
+                "markdown_version",
                 "type",
                 "insert_content",
                 "replace_content_range",
@@ -393,7 +396,7 @@ class PagesEndpoint(Endpoint):
         return self.parent.request(
             path=f"pages/{page_id}/move",
             method="POST",
-            body=pick(kwargs, "parent"),
+            body=pick(kwargs, "parent", "missing_properties"),
             auth=kwargs.get("auth"),
         )
 
@@ -599,6 +602,7 @@ class CommentsEndpoint(Endpoint):
                 "parent",
                 "rich_text",
                 "markdown",
+                "markdown_version",
                 "discussion_id",
             ),
             auth=kwargs.get("auth"),
@@ -635,7 +639,7 @@ class CommentsEndpoint(Endpoint):
         return self.parent.request(
             path=f"comments/{comment_id}",
             method="PATCH",
-            body=pick(kwargs, "rich_text", "markdown"),
+            body=pick(kwargs, "rich_text", "markdown", "markdown_version"),
             auth=kwargs.get("auth"),
         )
 
