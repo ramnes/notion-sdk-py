@@ -275,7 +275,9 @@ class UnknownHTTPResponseError(HTTPResponseError):
         )
 
     @staticmethod
-    def is_unknown_http_response_error(error: Any) -> bool:
+    def is_unknown_http_response_error(
+        error: Any,
+    ) -> TypeGuard["UnknownHTTPResponseError"]:
         return _is_notion_client_error_with_code(
             error,
             {ClientErrorCode.ResponseError.value},
