@@ -193,7 +193,7 @@ class BaseClient:
         for key, value in form_data.items():
             if isinstance(value, tuple) and len(value) >= 2:
                 files[key] = value
-            elif hasattr(value, "read"):
+            elif hasattr(value, "read") or isinstance(value, bytes):
                 files[key] = value
             elif isinstance(value, str):
                 data[key] = value
