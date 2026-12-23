@@ -1,4 +1,5 @@
 import base64
+import io
 import json
 import time as time_module
 import uuid
@@ -62,6 +63,87 @@ def service_overload_response(retry_after: Optional[str] = None) -> httpx.Respon
     return _mock_http_response(
         529, "service_overload", "Service overloaded", retry_after=retry_after
     )
+
+
+class NonSeekableUpload:
+    name = "sample.txt"
+
+    def __init__(self, content: bytes) -> None:
+        self._stream = io.BytesIO(content)
+
+    def read(self, size: int = -1) -> bytes:
+        return self._stream.read(size)
+
+
+@pytest.mark.parametrize("upload_kind", ["bare", "tuple", "seekable"])
+def test_retries_file_upload_with_original_content(upload_kind):
+    payloads = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        payloads.append(request.read())
+        if len(payloads) == 1:
+            return rate_limited_response(retry_after="0")
+        return success_response()
+
+    client = Client(client=httpx.Client(transport=httpx.MockTransport(handle)))
+    if upload_kind == "bare":
+        file = NonSeekableUpload(b"hello-retry")
+    elif upload_kind == "tuple":
+        file = ("sample.txt", NonSeekableUpload(b"hello-retry"), "text/plain")
+    else:
+        file = io.BytesIO(b"hello-retry")
+    client.file_uploads.send(file_upload_id="upload_abc", file=file, part_number="1")
+
+    assert len(payloads) == 2
+    assert all(b"hello-retry" in payload for payload in payloads)
+    client.close()
+
+
+@pytest.mark.parametrize(
+    ("name", "filename"),
+    [(7, "7"), ("/tmp/uploads/sample.txt", "sample.txt")],
+)
+def test_retries_bare_non_seekable_upload_with_stream_name(name, filename):
+    payloads = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        payloads.append(request.read())
+        if len(payloads) == 1:
+            return rate_limited_response(retry_after="0")
+        return success_response()
+
+    file = NonSeekableUpload(b"hello-retry")
+    file.name = name
+    client = Client(client=httpx.Client(transport=httpx.MockTransport(handle)))
+    client.file_uploads.send(file_upload_id="upload_abc", file=file)
+
+    assert len(payloads) == 2
+    for payload in payloads:
+        assert b"hello-retry" in payload
+        assert f'filename="{filename}"'.encode() in payload
+        assert b"/tmp/uploads/" not in payload
+    client.close()
+
+
+async def test_async_retries_non_seekable_file_upload_with_original_content():
+    payloads = []
+
+    async def handle(request: httpx.Request) -> httpx.Response:
+        payloads.append(await request.aread())
+        if len(payloads) == 1:
+            return rate_limited_response(retry_after="0")
+        return success_response()
+
+    client = AsyncClient(
+        client=httpx.AsyncClient(transport=httpx.MockTransport(handle))
+    )
+    await client.file_uploads.send(
+        file_upload_id="upload_abc", file=NonSeekableUpload(b"hello-retry")
+    )
+
+    assert len(payloads) == 2
+    assert all(b"hello-retry" in payload for payload in payloads)
+    await client.aclose()
 
 
 def internal_server_error_response() -> httpx.Response:
