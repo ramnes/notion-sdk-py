@@ -2247,7 +2247,9 @@ a properly-formatted error.</p>
 <span class="normal">279</span>
 <span class="normal">280</span>
 <span class="normal">281</span>
-<span class="normal">282</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">UnknownHTTPResponseError</span><span class="p">(</span><span class="n">HTTPResponseError</span><span class="p">):</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">UnknownHTTPResponseError</span><span class="p">(</span><span class="n">HTTPResponseError</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Error thrown if an API call responds with an unknown error code, or does not respond with</span>
 <span class="sd">    a properly-formatted error.</span>
 <span class="sd">    """</span>
@@ -2274,7 +2276,9 @@ a properly-formatted error.</p>
         <span class="p">)</span>
 
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">is_unknown_http_response_error</span><span class="p">(</span><span class="n">error</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_unknown_http_response_error</span><span class="p">(</span>
+        <span class="n">error</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TypeGuard</span><span class="p">[</span><span class="s2">"UnknownHTTPResponseError"</span><span class="p">]:</span>
         <span class="k">return</span> <span class="n">_is_notion_client_error_with_code</span><span class="p">(</span>
             <span class="n">error</span><span class="p">,</span>
             <span class="p">{</span><span class="n">ClientErrorCode</span><span class="o">.</span><span class="n">ResponseError</span><span class="o">.</span><span class="n">value</span><span class="p">},</span>
