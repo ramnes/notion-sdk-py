@@ -272,6 +272,20 @@ def test_extract_notion_id_prioritizes_path_over_query():
     assert result == "abc123de-f456-7890-1234-5678901234ab"  # DB ID, not view ID
 
 
+def test_extract_notion_id_prioritizes_path_over_page_in_query():
+    """Test a database URL copied while one of its pages is open in side peek."""
+    query = (
+        "?v=def456789012345678901234abcdef12&p=123456781234123412341234567890ab&pm=s"
+    )
+    expected = "abc123de-f456-7890-1234-5678901234ab"
+    for path in (
+        "workspace/MyDB-abc123def456789012345678901234ab",
+        "workspace/abc123def456789012345678901234ab",
+        "ABC123DEF456789012345678901234AB",
+    ):
+        assert extract_database_id(f"https://www.notion.so/{path}{query}") == expected
+
+
 def test_extract_notion_id_uses_query_when_no_path_id():
     """Test using query parameters when no path ID is available."""
     url = "https://notion.so/share?p=abc123def456789012345678901234ab"
