@@ -118,12 +118,12 @@ def is_full_page_or_data_source(response: Dict[Any, Any]) -> bool:
 
 def is_full_user(response: Dict[Any, Any]) -> bool:
     """Return `True` if response is a full user."""
-    return "type" in response
+    return response.get("object") == "user" and "type" in response
 
 
 def is_full_comment(response: Dict[Any, Any]) -> bool:
     """Return `True` if response is a full comment."""
-    return "type" in response
+    return "created_by" in response
 
 
 def is_full_view(response: Dict[Any, Any]) -> bool:
