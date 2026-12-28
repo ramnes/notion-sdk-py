@@ -224,10 +224,31 @@ def test_is_full_user(client):
     assert is_full_user(response)
 
 
+def test_is_full_user_with_partial_response():
+    assert not is_full_user({"object": "user", "id": "user-id"})
+    assert not is_full_user(
+        {"object": "block", "id": "block-id", "type": "paragraph"}
+    )
+    assert is_full_user({"object": "user", "id": "user-id", "type": "person"})
+
+
+def test_is_full_comment_with_partial_response():
+    assert not is_full_comment({"object": "comment", "id": "comment-id"})
+    # A list response carries "type": "comment", but is not a comment.
+    assert not is_full_comment({"object": "list", "type": "comment", "results": []})
+    full = {
+        "object": "comment",
+        "id": "comment-id",
+        "created_by": {"object": "user", "id": "user-id"},
+        "rich_text": [],
+    }
+    assert is_full_comment(full)
+
+
 @pytest.mark.vcr()
 def test_is_full_comment(client, page_id, comment_id):
     response = client.comments.list(block_id=page_id)
-    assert is_full_comment(response)
+    assert is_full_comment(response["results"][0])
 
 
 @pytest.mark.vcr()
