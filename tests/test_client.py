@@ -1,9 +1,13 @@
 import base64
 import io
 import json
+import subprocess
+import sys
+import threading
 import time as time_module
 import uuid
 from email.utils import formatdate
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, Optional
 from unittest.mock import Mock, patch
 
@@ -73,6 +77,52 @@ class NonSeekableUpload:
 
     def read(self, size: int = -1) -> bytes:
         return self._stream.read(size)
+
+
+def test_upload_from_pipe_without_retries():
+    payloads = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            content_length = int(self.headers["Content-Length"])
+            payloads.append(self.rfile.read(content_length))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", "2")
+            self.end_headers()
+            self.wfile.write(b"{}")
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    client = Client(
+        base_url=f"http://127.0.0.1:{server.server_port}",
+        client=httpx.Client(trust_env=False),
+        retry=False,
+    )
+    process = subprocess.Popen(
+        [sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'hello-pipe')"],
+        stdout=subprocess.PIPE,
+    )
+    try:
+        assert process.stdout is not None
+        client.file_uploads.send(
+            file_upload_id="upload_abc", file=("a.txt", process.stdout)
+        )
+        assert len(payloads) == 1
+        assert b"hello-pipe" in payloads[0]
+        assert b'filename="a.txt"' in payloads[0]
+    finally:
+        if process.stdout is not None:
+            process.stdout.close()
+        process.wait(timeout=5)
+        client.close()
+        server.shutdown()
+        thread.join(timeout=5)
+        server.server_close()
 
 
 @pytest.mark.parametrize("upload_kind", ["bare", "tuple", "seekable"])

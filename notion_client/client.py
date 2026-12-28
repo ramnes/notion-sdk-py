@@ -209,11 +209,11 @@ class BaseClient:
             headers=headers,
         )
 
-    def _prepare_form_data_for_retries(
+    def _prepare_form_data(
         self, form_data: Optional[Dict[Any, Any]]
     ) -> Optional[Dict[Any, Any]]:
-        """Buffer non-seekable uploads so a retry sends the original file bytes."""
-        if not form_data or self._max_retries == 0:
+        """Buffer non-seekable uploads for the initial request and any retries."""
+        if not form_data:
             return form_data
 
         prepared = form_data.copy()
@@ -406,7 +406,7 @@ class Client(BaseClient):
         """Send an HTTP request."""
         validate_request_path(path)
         self.logger.info(f"{method} {self.client.base_url}{path}")
-        form_data = self._prepare_form_data_for_retries(form_data)
+        form_data = self._prepare_form_data(form_data)
         return self._execute_with_retry(method, path, query, body, form_data, auth)
 
     def _execute_with_retry(
@@ -496,7 +496,7 @@ class AsyncClient(BaseClient):
         """Send an HTTP request asynchronously."""
         validate_request_path(path)
         self.logger.info(f"{method} {self.client.base_url}{path}")
-        form_data = self._prepare_form_data_for_retries(form_data)
+        form_data = self._prepare_form_data(form_data)
         return await self._execute_with_retry(
             method, path, query, body, form_data, auth
         )
