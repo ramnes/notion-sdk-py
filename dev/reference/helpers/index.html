@@ -2250,7 +2250,7 @@ If no fragment is present, falls back to <code>extract_notion_id</code> behavior
 <span class="normal">125</span>
 <span class="normal">126</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_full_comment</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return `True` if response is a full comment."""</span>
-    <span class="k">return</span> <span class="s2">"type"</span> <span class="ow">in</span> <span class="n">response</span>
+    <span class="k">return</span> <span class="s2">"created_by"</span> <span class="ow">in</span> <span class="n">response</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -2389,7 +2389,7 @@ If no fragment is present, falls back to <code>extract_notion_id</code> behavior
 <span class="normal">120</span>
 <span class="normal">121</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_full_user</span><span class="p">(</span><span class="n">response</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return `True` if response is a full user."""</span>
-    <span class="k">return</span> <span class="s2">"type"</span> <span class="ow">in</span> <span class="n">response</span>
+    <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"object"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"user"</span> <span class="ow">and</span> <span class="s2">"type"</span> <span class="ow">in</span> <span class="n">response</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
