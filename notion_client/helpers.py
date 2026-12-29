@@ -196,7 +196,14 @@ def extract_notion_id(url_or_id: str) -> Optional[str]:
         if not re.search(r"://(?:www\.)?notion\.(?:so|site)/", trimmed, re.IGNORECASE):
             return None
 
-    # Fallback to query parameters if no direct ID found
+    # Prefer the ID in the path; the title slug before it is optional
+    path_match = re.search(
+        r"/(?:[^/?#]*-)?([0-9a-f]{32})(?:[/?#]|$)", trimmed, re.IGNORECASE
+    )
+    if path_match:
+        return _format_uuid(path_match.group(1).lower())
+
+    # Fallback to query parameters if no path ID found
     query_match = re.search(
         r"[?&](?:p|page_id|database_id)=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})",
         trimmed,
