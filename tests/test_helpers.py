@@ -226,9 +226,7 @@ def test_is_full_user(client):
 
 def test_is_full_user_with_partial_response():
     assert not is_full_user({"object": "user", "id": "user-id"})
-    assert not is_full_user(
-        {"object": "block", "id": "block-id", "type": "paragraph"}
-    )
+    assert not is_full_user({"object": "block", "id": "block-id", "type": "paragraph"})
     assert is_full_user({"object": "user", "id": "user-id", "type": "person"})
 
 
