@@ -718,3 +718,98 @@ async def test_async_respects_max_retries(mock_sleep):
         with pytest.raises(APIResponseError):
             await client.request("blocks/test", "GET")
         assert client.client.send.call_count == 4  # 1 initial + 3 retries
+
+
+@pytest.fixture
+def isolated_package_logger():
+    import logging
+
+    package_logger = logging.getLogger("notion_client")
+    saved_handlers = package_logger.handlers[:]
+    saved_level = package_logger.level
+    package_logger.handlers[:] = []
+    package_logger.setLevel(logging.NOTSET)
+    yield package_logger
+    package_logger.handlers[:] = saved_handlers
+    package_logger.setLevel(saved_level)
+
+
+async def test_default_clients_do_not_mutate_package_logger(isolated_package_logger):
+    import logging
+
+    clients = [Client(), Client()]
+    async_clients = [AsyncClient(), AsyncClient()]
+    try:
+        assert isolated_package_logger.handlers == []
+        assert isolated_package_logger.level == logging.NOTSET
+        assert len(clients[0].logger.handlers) == 1
+        assert len(clients[1].logger.handlers) == 1
+    finally:
+        for client in clients:
+            client.close()
+        for client in async_clients:
+            await client.aclose()
+
+
+def test_default_clients_emit_each_message_once_to_stdout(
+    isolated_package_logger, capsys
+):
+    client1 = Client()
+    client2 = Client()
+    try:
+        client1.logger.warning("single warning")
+        client2.logger.warning("another warning")
+        captured = capsys.readouterr()
+    finally:
+        client1.close()
+        client2.close()
+
+    assert captured.out.count("single warning") == 1
+    assert captured.out.count("another warning") == 1
+    assert captured.err == ""
+
+
+def test_default_client_log_levels_are_independent(isolated_package_logger, capsys):
+    import logging
+
+    verbose_client = Client(log_level=logging.DEBUG)
+    quiet_client = Client(log_level=logging.CRITICAL)
+    default_client = Client()
+    try:
+        assert verbose_client.logger.isEnabledFor(logging.DEBUG) is True
+        assert quiet_client.logger.isEnabledFor(logging.ERROR) is False
+        assert default_client.logger.isEnabledFor(logging.DEBUG) is False
+        assert default_client.logger.isEnabledFor(logging.WARNING) is True
+
+        quiet_client.logger.warning("should stay silent")
+        captured = capsys.readouterr()
+    finally:
+        verbose_client.close()
+        quiet_client.close()
+        default_client.close()
+
+    assert "should stay silent" not in captured.out
+    assert captured.err == ""
+
+
+def test_custom_logger_is_used_without_extra_handlers(isolated_package_logger):
+    import io
+    import logging
+
+    stream = io.StringIO()
+    custom_logger = logging.Logger("custom-test-logger")
+    handler = logging.StreamHandler(stream)
+    custom_logger.addHandler(handler)
+    custom_logger.setLevel(logging.INFO)
+
+    client = Client(logger=custom_logger, log_level=logging.INFO)
+    other_client = Client()
+    try:
+        client.logger.info("custom logger message")
+        assert client.logger is custom_logger
+        assert custom_logger.handlers == [handler]
+        assert isolated_package_logger.handlers == []
+        assert stream.getvalue().count("custom logger message") == 1
+    finally:
+        client.close()
+        other_client.close()
