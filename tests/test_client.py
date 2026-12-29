@@ -813,3 +813,28 @@ def test_custom_logger_is_used_without_extra_handlers(isolated_package_logger):
     finally:
         client.close()
         other_client.close()
+
+
+def test_default_logger_does_not_propagate_to_root(isolated_package_logger, capsys):
+    import io
+    import logging
+
+    root_logger = logging.getLogger()
+    saved_handlers = root_logger.handlers[:]
+    saved_level = root_logger.level
+    root_stream = io.StringIO()
+    root_handler = logging.StreamHandler(root_stream)
+    root_logger.handlers[:] = [root_handler]
+    root_logger.setLevel(logging.WARNING)
+
+    client = Client()
+    try:
+        client.logger.warning("handled only once")
+        captured = capsys.readouterr()
+        assert captured.out.count("handled only once") == 1
+        assert "handled only once" not in root_stream.getvalue()
+        assert client.logger.propagate is False
+    finally:
+        client.close()
+        root_logger.handlers[:] = saved_handlers
+        root_logger.setLevel(saved_level)
