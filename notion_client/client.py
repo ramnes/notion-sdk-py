@@ -30,7 +30,9 @@ from notion_client.api_endpoints import (
     DatabasesEndpoint,
     DataSourcesEndpoint,
     PagesEndpoint,
+    PluginsEndpoint,
     SearchEndpoint,
+    SkillsEndpoint,
     UsersEndpoint,
     ViewsEndpoint,
     FileUploadsEndpoint,
@@ -139,6 +141,8 @@ class BaseClient:
         self.comments = CommentsEndpoint(self)
         self.async_tasks = AsyncTasksEndpoint(self)
         self.file_uploads = FileUploadsEndpoint(self)
+        self.plugins = PluginsEndpoint(self)
+        self.skills = SkillsEndpoint(self)
         self.oauth = OAuthEndpoint(self)
 
     @property

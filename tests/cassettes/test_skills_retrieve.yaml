@@ -1,0 +1,30 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      authorization:
+      - ntn_...
+      connection:
+      - keep-alive
+      host:
+      - api.notion.com
+      notion-version:
+      - '2026-12-01'
+    method: GET
+    uri: https://api.notion.com/v1/ai/skills/44099f72-bada-8038-8b37-f47a259b6276
+  response:
+    body:
+      string: '{"id":"44099f72-bada-8038-8b37-f47a259b6276","version_id":"0c03085f77b92005c27e876bc9764a847e2ac24a9637c9069e4e64477d733684","url":"https://s3.us-west-2.amazonaws.com/temporary.notion-static.com/public-api/skill-directories/44099f72-bada-8038-8b37-f47a259b6276/0c03085f77b92005c27e876bc9764a847e2ac24a9637c9069e4e64477d733684/22e53e06-1707-4377-83e7-3d9f856ed9a7/skill-test.tar.gz"}'
+    headers:
+      Content-Type:
+      - application/json; charset=utf-8
+      content-length:
+      - '2039'
+    status:
+      code: 200
+      message: OK
+version: 1

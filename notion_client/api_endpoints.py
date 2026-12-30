@@ -1,6 +1,7 @@
 """Notion API endpoints."""  # noqa: E501
 
 from typing import TYPE_CHECKING, Any
+from urllib.parse import quote
 
 from notion_client.helpers import pick
 from notion_client.typing import SyncAsync
@@ -731,6 +732,45 @@ class FileUploadsEndpoint(Endpoint):
             path=f"file_uploads/{file_upload_id}/send",
             method="POST",
             form_data=pick(kwargs, "file", "part_number"),
+            auth=kwargs.get("auth"),
+        )
+
+
+class PluginsEndpoint(Endpoint):
+    def list(self, **kwargs: Any) -> SyncAsync[Any]:
+        """List the plugins available to the connection.
+
+        *[🔗 Endpoint documentation](https://developers.notion.com/reference/agent-skills/list-skills-plugins)*
+        """  # noqa: E501
+        return self.parent.request(
+            path="ai/plugins",
+            method="GET",
+            query=pick(kwargs, "start_cursor", "page_size"),
+            auth=kwargs.get("auth"),
+        )
+
+    def retrieve(self, plugin_id: str, **kwargs: Any) -> SyncAsync[Any]:
+        """Retrieve a temporary signed URL to download a plugin directory archive.
+
+        *[🔗 Endpoint documentation](https://developers.notion.com/reference/agent-skills/get-plugin-directory)*
+        """  # noqa: E501
+        # Plugin IDs can be tag IDs containing URL delimiters, not just UUIDs.
+        return self.parent.request(
+            path=f"ai/plugins/{quote(plugin_id, safe='')}",
+            method="GET",
+            auth=kwargs.get("auth"),
+        )
+
+
+class SkillsEndpoint(Endpoint):
+    def retrieve(self, skill_id: str, **kwargs: Any) -> SyncAsync[Any]:
+        """Retrieve a temporary signed URL to download a skill directory archive.
+
+        *[🔗 Endpoint documentation](https://developers.notion.com/reference/agent-skills/get-skill-directory)*
+        """  # noqa: E501
+        return self.parent.request(
+            path=f"ai/skills/{skill_id}",
+            method="GET",
             auth=kwargs.get("auth"),
         )
 

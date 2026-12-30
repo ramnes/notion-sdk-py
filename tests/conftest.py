@@ -22,13 +22,19 @@ def vcr_config() -> Dict[str, Any]:
         response["headers"] = headers_to_keep
         return response
 
+    def clean_response(response: Dict[str, Any]) -> Dict[str, Any]:
+        # Signed URLs carry temporary AWS credentials in their query string.
+        body = response["body"]
+        body["string"] = re.sub(rb'\?X-Amz-[^"]*', b"", body["string"])
+        return remove_headers(response)
+
     return {
         "filter_headers": [
             ("authorization", "ntn_..."),
             ("user-agent", None),
             ("cookie", None),
         ],
-        "before_record_response": remove_headers,
+        "before_record_response": clean_response,
         "match_on": ["method", "remove_page_id_for_matches"],
         "decode_compressed_response": True,
     }
@@ -289,6 +295,21 @@ def mention_block_id(client, page_id) -> str:
 def client(token: Optional[str]):
     with Client({"auth": token}) as client:
         yield client
+
+
+@pytest.fixture(scope="module")
+def agent_skills_client(token: Optional[str]):
+    """the Agent Skills API needs a newer version than the SDK default"""
+    with Client(auth=token, notion_version="2026-12-01") as client:
+        yield client
+
+
+@pytest.fixture(scope="session")
+def skill_id() -> str:
+    """ID of a skill page shared with the bot, only needed to record cassettes"""
+    return os.environ.get(
+        "NOTION_TEST_SKILL_ID", "00000000-0000-0000-0000-000000000000"
+    )
 
 
 @pytest.fixture

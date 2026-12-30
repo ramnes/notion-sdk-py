@@ -628,6 +628,31 @@ def test_file_uploads_complete(client, mocker):
     assert response["number_of_parts"]["sent"] == 3
 
 
+@pytest.mark.vcr()
+def test_plugins_list(agent_skills_client):
+    response = agent_skills_client.plugins.list(page_size=10)
+    assert response["object"] == "list"
+    assert response["type"] == "plugin"
+    assert response["results"] != []
+
+
+@pytest.mark.vcr()
+def test_plugins_retrieve(agent_skills_client):
+    plugin = agent_skills_client.plugins.list()["results"][0]
+    response = agent_skills_client.plugins.retrieve(plugin_id=plugin["id"])
+    assert response["id"] == plugin["id"]
+    assert response["version_id"] == plugin["version_id"]
+    assert response["url"]
+
+
+@pytest.mark.vcr()
+def test_skills_retrieve(agent_skills_client, skill_id):
+    response = agent_skills_client.skills.retrieve(skill_id=skill_id)
+    assert response["id"]
+    assert response["version_id"]
+    assert response["url"]
+
+
 def test_oauth_introspect(client, mocker):
     """Test OAuth token introspection with mock - tests Basic auth encoding"""
     mock_response = {"active": False, "request_id": "test-request-id"}
