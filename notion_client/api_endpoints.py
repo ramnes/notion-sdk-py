@@ -1,8 +1,8 @@
 """Notion API endpoints."""  # noqa: E501
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Dict
 
-from notion_client.helpers import pick
+from notion_client.helpers import get_endpoint_request_options, pick
 from notion_client.typing import SyncAsync
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -24,7 +24,7 @@ class BlocksChildrenEndpoint(Endpoint):
             path=f"blocks/{block_id}/children",
             method="PATCH",
             body=pick(kwargs, "children", "after", "position", "notifications"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def list(self, block_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -36,7 +36,7 @@ class BlocksChildrenEndpoint(Endpoint):
             path=f"blocks/{block_id}/children",
             method="GET",
             query=pick(kwargs, "start_cursor", "page_size"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -50,7 +50,7 @@ class BlocksMeetingNotesEndpoint(Endpoint):
             path="blocks/meeting_notes",
             method="POST",
             body=pick(kwargs, "title", "language", "options", "source", "parent"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def query(self, **kwargs: Any) -> SyncAsync[Any]:
@@ -62,7 +62,7 @@ class BlocksMeetingNotesEndpoint(Endpoint):
             path="blocks/meeting_notes/query",
             method="POST",
             body=pick(kwargs, "filter", "sort", "limit"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -78,7 +78,9 @@ class BlocksEndpoint(Endpoint):
         *[🔗 Endpoint documentation](https://developers.notion.com/reference/retrieve-a-block)*
         """  # noqa: E501
         return self.parent.request(
-            path=f"blocks/{block_id}", method="GET", auth=kwargs.get("auth")
+            path=f"blocks/{block_id}",
+            method="GET",
+            **get_endpoint_request_options(kwargs),
         )
 
     def update(self, block_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -125,7 +127,7 @@ class BlocksEndpoint(Endpoint):
                 "table",
                 "column",
             ),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def delete(self, block_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -136,7 +138,7 @@ class BlocksEndpoint(Endpoint):
         return self.parent.request(
             path=f"blocks/{block_id}",
             method="DELETE",
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -149,7 +151,7 @@ class DatabasesEndpoint(Endpoint):
         return self.parent.request(
             path=f"databases/{database_id}",
             method="GET",
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def update(self, database_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -172,7 +174,7 @@ class DatabasesEndpoint(Endpoint):
                 "is_locked",
                 "show_data_source_title",
             ),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def create(self, **kwargs: Any) -> SyncAsync[Any]:
@@ -195,7 +197,7 @@ class DatabasesEndpoint(Endpoint):
                 "cover",
                 "show_data_source_title",
             ),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -206,7 +208,9 @@ class DataSourcesEndpoint(Endpoint):
         *[🔗 Endpoint documentation](https://developers.notion.com/reference/retrieve-a-data-source)*
         """  # noqa: E501
         return self.parent.request(
-            path=f"data_sources/{data_source_id}", method="GET", auth=kwargs.get("auth")
+            path=f"data_sources/{data_source_id}",
+            method="GET",
+            **get_endpoint_request_options(kwargs),
         )
 
     def query(self, data_source_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -230,7 +234,7 @@ class DataSourcesEndpoint(Endpoint):
                 "in_trash",
                 "result_type",
             ),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def create(self, **kwargs: Any) -> SyncAsync[Any]:
@@ -242,7 +246,7 @@ class DataSourcesEndpoint(Endpoint):
             path="data_sources",
             method="POST",
             body=pick(kwargs, "parent", "properties", "title", "icon"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def update(self, data_source_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -256,7 +260,7 @@ class DataSourcesEndpoint(Endpoint):
             body=pick(
                 kwargs, "title", "icon", "properties", "in_trash", "archived", "parent"
             ),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def list_templates(self, data_source_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -268,7 +272,7 @@ class DataSourcesEndpoint(Endpoint):
             path=f"data_sources/{data_source_id}/templates",
             method="GET",
             query=pick(kwargs, "name", "start_cursor", "page_size"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -281,8 +285,8 @@ class PagesPropertiesEndpoint(Endpoint):
         return self.parent.request(
             path=f"pages/{page_id}/properties/{property_id}",
             method="GET",
-            auth=kwargs.get("auth"),
             query=pick(kwargs, "start_cursor", "page_size"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -315,7 +319,7 @@ class PagesEndpoint(Endpoint):
                 "position",
                 "notifications",
             ),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def retrieve(self, page_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -327,7 +331,7 @@ class PagesEndpoint(Endpoint):
             path=f"pages/{page_id}",
             method="GET",
             query=pick(kwargs, "filter_properties"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def update(self, page_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -352,7 +356,7 @@ class PagesEndpoint(Endpoint):
                 "is_archived",
                 "notifications",
             ),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def retrieve_markdown(self, page_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -364,7 +368,7 @@ class PagesEndpoint(Endpoint):
             path=f"pages/{page_id}/markdown",
             method="GET",
             query=pick(kwargs, "include_transcript", "markdown_version"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def update_markdown(self, page_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -385,7 +389,7 @@ class PagesEndpoint(Endpoint):
                 "update_content",
                 "replace_content",
             ),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def move(self, page_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -397,7 +401,7 @@ class PagesEndpoint(Endpoint):
             path=f"pages/{page_id}/move",
             method="POST",
             body=pick(kwargs, "parent", "missing_properties"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -411,7 +415,7 @@ class UsersEndpoint(Endpoint):
             path="users",
             method="GET",
             query=pick(kwargs, "start_cursor", "page_size"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def retrieve(self, user_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -420,7 +424,9 @@ class UsersEndpoint(Endpoint):
         *[🔗 Endpoint documentation](https://developers.notion.com/reference/get-user)*
         """  # noqa: E501
         return self.parent.request(
-            path=f"users/{user_id}", method="GET", auth=kwargs.get("auth")
+            path=f"users/{user_id}",
+            method="GET",
+            **get_endpoint_request_options(kwargs),
         )
 
     def me(self, **kwargs: Any) -> SyncAsync[Any]:
@@ -429,7 +435,7 @@ class UsersEndpoint(Endpoint):
         *[🔗 Endpoint documentation](https://developers.notion.com/reference/get-self)*
         """  # noqa: E501
         return self.parent.request(
-            path="users/me", method="GET", auth=kwargs.get("auth")
+            path="users/me", method="GET", **get_endpoint_request_options(kwargs)
         )
 
 
@@ -443,7 +449,7 @@ class ViewsQueriesEndpoint(Endpoint):
             path=f"views/{view_id}/queries",
             method="POST",
             body=pick(kwargs, "page_size"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def results(self, view_id: str, query_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -455,7 +461,7 @@ class ViewsQueriesEndpoint(Endpoint):
             path=f"views/{view_id}/queries/{query_id}",
             method="GET",
             query=pick(kwargs, "start_cursor", "page_size"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def delete(self, view_id: str, query_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -466,7 +472,7 @@ class ViewsQueriesEndpoint(Endpoint):
         return self.parent.request(
             path=f"views/{view_id}/queries/{query_id}",
             method="DELETE",
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -498,7 +504,7 @@ class ViewsEndpoint(Endpoint):
                 "position",
                 "placement",
             ),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def retrieve(self, view_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -509,7 +515,7 @@ class ViewsEndpoint(Endpoint):
         return self.parent.request(
             path=f"views/{view_id}",
             method="GET",
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def update(self, view_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -528,7 +534,7 @@ class ViewsEndpoint(Endpoint):
                 "quick_filters",
                 "configuration",
             ),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def delete(self, view_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -539,7 +545,7 @@ class ViewsEndpoint(Endpoint):
         return self.parent.request(
             path=f"views/{view_id}",
             method="DELETE",
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def list(self, **kwargs: Any) -> SyncAsync[Any]:
@@ -553,7 +559,7 @@ class ViewsEndpoint(Endpoint):
             query=pick(
                 kwargs, "database_id", "data_source_id", "start_cursor", "page_size"
             ),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -568,7 +574,7 @@ class SearchEndpoint(Endpoint):
             method="POST",
             query=pick(kwargs, "filter_properties"),
             body=pick(kwargs, "query", "sort", "filter", "start_cursor", "page_size"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -582,7 +588,7 @@ class CustomEmojisEndpoint(Endpoint):
             path="custom_emojis",
             method="GET",
             query=pick(kwargs, "start_cursor", "page_size", "name"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -605,7 +611,7 @@ class CommentsEndpoint(Endpoint):
                 "markdown_version",
                 "discussion_id",
             ),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def list(self, **kwargs: Any) -> SyncAsync[Any]:
@@ -617,7 +623,7 @@ class CommentsEndpoint(Endpoint):
             path="comments",
             method="GET",
             query=pick(kwargs, "block_id", "start_cursor", "page_size"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def retrieve(self, comment_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -628,7 +634,7 @@ class CommentsEndpoint(Endpoint):
         return self.parent.request(
             path=f"comments/{comment_id}",
             method="GET",
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def update(self, comment_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -640,7 +646,7 @@ class CommentsEndpoint(Endpoint):
             path=f"comments/{comment_id}",
             method="PATCH",
             body=pick(kwargs, "rich_text", "markdown", "markdown_version"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def delete(self, comment_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -651,7 +657,7 @@ class CommentsEndpoint(Endpoint):
         return self.parent.request(
             path=f"comments/{comment_id}",
             method="DELETE",
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -664,7 +670,7 @@ class AsyncTasksEndpoint(Endpoint):
         return self.parent.request(
             path=f"async_tasks/{task_id}",
             method="GET",
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -685,7 +691,7 @@ class FileUploadsEndpoint(Endpoint):
                 "number_of_parts",
                 "external_url",
             ),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def complete(self, file_upload_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -696,7 +702,7 @@ class FileUploadsEndpoint(Endpoint):
         return self.parent.request(
             path=f"file_uploads/{file_upload_id}/complete",
             method="POST",
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def retrieve(self, file_upload_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -707,7 +713,7 @@ class FileUploadsEndpoint(Endpoint):
         return self.parent.request(
             path=f"file_uploads/{file_upload_id}",
             method="GET",
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def list(self, **kwargs: Any) -> SyncAsync[Any]:
@@ -719,7 +725,7 @@ class FileUploadsEndpoint(Endpoint):
             path="file_uploads",
             method="GET",
             query=pick(kwargs, "status", "start_cursor", "page_size"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
     def send(self, file_upload_id: str, **kwargs: Any) -> SyncAsync[Any]:
@@ -731,7 +737,7 @@ class FileUploadsEndpoint(Endpoint):
             path=f"file_uploads/{file_upload_id}/send",
             method="POST",
             form_data=pick(kwargs, "file", "part_number"),
-            auth=kwargs.get("auth"),
+            **get_endpoint_request_options(kwargs),
         )
 
 
@@ -754,7 +760,7 @@ class OAuthEndpoint(Endpoint):
                 "external_account",
                 "refresh_token",
             ),
-            auth={"client_id": client_id, "client_secret": client_secret},
+            **_get_oauth_request_options(client_id, client_secret, kwargs),
         )
 
     def introspect(
@@ -768,7 +774,7 @@ class OAuthEndpoint(Endpoint):
             path="oauth/introspect",
             method="POST",
             body=pick(kwargs, "token"),
-            auth={"client_id": client_id, "client_secret": client_secret},
+            **_get_oauth_request_options(client_id, client_secret, kwargs),
         )
 
     def revoke(
@@ -782,5 +788,14 @@ class OAuthEndpoint(Endpoint):
             path="oauth/revoke",
             method="POST",
             body=pick(kwargs, "token"),
-            auth={"client_id": client_id, "client_secret": client_secret},
+            **_get_oauth_request_options(client_id, client_secret, kwargs),
         )
+
+
+def _get_oauth_request_options(
+    client_id: str, client_secret: str, kwargs: Dict[Any, Any]
+) -> Dict[str, Any]:
+    return {
+        **get_endpoint_request_options(kwargs),
+        "auth": {"client_id": client_id, "client_secret": client_secret},
+    }

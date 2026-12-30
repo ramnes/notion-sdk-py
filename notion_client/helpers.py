@@ -28,6 +28,15 @@ def pick(base: Dict[Any, Any], *keys: str) -> Dict[Any, Any]:
     return result
 
 
+def get_endpoint_request_options(kwargs: Dict[Any, Any]) -> Dict[str, Any]:
+    """Return the `auth` and `headers` options of `request()` for endpoint kwargs."""
+    options: Dict[str, Any] = {"auth": kwargs.get("auth")}
+    betas = kwargs.get("betas")
+    if betas:
+        options["headers"] = {"Notion-Beta": ", ".join(betas)}
+    return options
+
+
 def get_url(object_id: str) -> str:
     """Return the URL for the object with the given id."""
     return f"https://notion.so/{UUID(object_id).hex}"

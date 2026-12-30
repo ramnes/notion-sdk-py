@@ -1,5 +1,6 @@
 import pytest
 import io
+import json
 
 from notion_client.helpers import is_full_view
 
@@ -711,6 +712,7 @@ def test_oauth_revoke_with_basic_auth(client, mocker):
         client_id="test_client_id",
         client_secret="test_client_secret",
         token="test_token",
+        betas=["example-2026-11-01"],
     )
 
     assert response == {}
@@ -719,6 +721,7 @@ def test_oauth_revoke_with_basic_auth(client, mocker):
     request = mock_send.call_args[0][0]
     assert "Authorization" in request.headers
     assert request.headers["Authorization"].startswith("Basic ")
+    assert request.headers["Notion-Beta"] == "example-2026-11-01"
 
 
 def test_oauth_revoke(client, mocker):
@@ -793,6 +796,46 @@ def test_oauth_token_refresh_token(client, mocker):
     mock_request.assert_called_once()
     call_kwargs = mock_request.call_args[1]
     assert call_kwargs["path"] == "oauth/token"
+
+
+def test_betas(client, mocker):
+    mock_send = mocker.patch.object(
+        client.client,
+        "send",
+        return_value=mocker.Mock(json=lambda: {}, raise_for_status=lambda: None),
+    )
+
+    status_filter = {"property": "Status", "status": {"group_equals": "In progress"}}
+
+    client.data_sources.query(
+        data_source_id="tasks",
+        betas=["status-group-filters-2026-10-06"],
+        filter=status_filter,
+    )
+    client.users.me(betas=["a", "b"])
+    client.users.me(betas=[])
+    client.users.me()
+
+    requests = [call.args[0] for call in mock_send.call_args_list]
+    assert json.loads(requests[0].content) == {"filter": status_filter}
+    assert [request.headers.get("Notion-Beta") for request in requests] == [
+        "status-group-filters-2026-10-06",
+        "a, b",
+        None,
+        None,
+    ]
+
+
+async def test_async_betas(async_client, mocker):
+    mock_send = mocker.patch.object(
+        async_client.client,
+        "send",
+        return_value=mocker.Mock(json=lambda: {}, raise_for_status=lambda: None),
+    )
+
+    await async_client.users.me(betas=["a", "b"])
+
+    assert mock_send.call_args.args[0].headers["Notion-Beta"] == "a, b"
 
 
 @pytest.mark.vcr()

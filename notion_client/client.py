@@ -167,8 +167,9 @@ class BaseClient:
         body: Optional[Dict[Any, Any]] = None,
         form_data: Optional[Dict[Any, Any]] = None,
         auth: Optional[Union[str, Dict[str, str]]] = None,
+        custom_headers: Optional[Dict[str, str]] = None,
     ) -> Request:
-        headers = httpx.Headers()
+        headers = httpx.Headers(custom_headers)
         if auth:
             if isinstance(auth, dict):
                 client_id = auth.get("client_id", "")
@@ -336,6 +337,7 @@ class BaseClient:
         body: Optional[Dict[Any, Any]] = None,
         form_data: Optional[Dict[Any, Any]] = None,
         auth: Optional[Union[str, Dict[str, str]]] = None,
+        headers: Optional[Dict[str, str]] = None,
     ) -> SyncAsync[Any]:
         # noqa
         pass
@@ -382,11 +384,14 @@ class Client(BaseClient):
         body: Optional[Dict[Any, Any]] = None,
         form_data: Optional[Dict[Any, Any]] = None,
         auth: Optional[Union[str, Dict[str, str]]] = None,
+        headers: Optional[Dict[str, str]] = None,
     ) -> Any:
         """Send an HTTP request."""
         validate_request_path(path)
         self.logger.info(f"{method} {self.client.base_url}{path}")
-        return self._execute_with_retry(method, path, query, body, form_data, auth)
+        return self._execute_with_retry(
+            method, path, query, body, form_data, auth, headers
+        )
 
     def _execute_with_retry(
         self,
@@ -396,11 +401,14 @@ class Client(BaseClient):
         body: Optional[Dict[Any, Any]],
         form_data: Optional[Dict[Any, Any]],
         auth: Optional[Union[str, Dict[str, str]]],
+        headers: Optional[Dict[str, str]],
     ) -> Any:
         """Executes the request with retry logic."""
         attempt = 0
         while True:
-            request = self._build_request(method, path, query, body, form_data, auth)
+            request = self._build_request(
+                method, path, query, body, form_data, auth, headers
+            )
             try:
                 return self._execute_single_request(request, method, path)
             except Exception as error:
@@ -471,12 +479,13 @@ class AsyncClient(BaseClient):
         body: Optional[Dict[Any, Any]] = None,
         form_data: Optional[Dict[Any, Any]] = None,
         auth: Optional[Union[str, Dict[str, str]]] = None,
+        headers: Optional[Dict[str, str]] = None,
     ) -> Any:
         """Send an HTTP request asynchronously."""
         validate_request_path(path)
         self.logger.info(f"{method} {self.client.base_url}{path}")
         return await self._execute_with_retry(
-            method, path, query, body, form_data, auth
+            method, path, query, body, form_data, auth, headers
         )
 
     async def _execute_with_retry(
@@ -487,11 +496,14 @@ class AsyncClient(BaseClient):
         body: Optional[Dict[Any, Any]],
         form_data: Optional[Dict[Any, Any]],
         auth: Optional[Union[str, Dict[str, str]]],
+        headers: Optional[Dict[str, str]],
     ) -> Any:
         """Executes the request with retry logic."""
         attempt = 0
         while True:
-            request = self._build_request(method, path, query, body, form_data, auth)
+            request = self._build_request(
+                method, path, query, body, form_data, auth, headers
+            )
             try:
                 return await self._execute_single_request(request, method, path)
             except Exception as error:
