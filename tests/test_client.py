@@ -162,6 +162,19 @@ def test_build_request_with_form_data():
     assert "/upload" in str(request.url)
 
 
+def test_build_request_with_bytes_file():
+    client = Client()
+
+    request = client._build_request(
+        "POST", "/upload", form_data={"file": b"file_content", "part_number": 1}
+    )
+
+    body = request.read()
+    assert b'name="file"; filename="upload"' in body
+    assert b"\r\n\r\nfile_content\r\n" in body
+    assert b'name="part_number"\r\n\r\n1\r\n' in body
+
+
 def test_build_request_with_file_object():
     """Test _build_request with file-like objects to cover line 130 (tuple case)."""
     client = Client()
