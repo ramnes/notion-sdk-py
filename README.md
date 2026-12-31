@@ -105,6 +105,27 @@ my_page = notion.data_sources.query(
 )
 ```
 
+### Per-request beta flags
+
+Pass `betas` to an endpoint method to opt that call into one or more API betas.
+The SDK sends the flags in one comma-separated `Notion-Beta` header. Omitting
+`betas` or passing an empty list sends no beta header.
+
+```python
+notion.data_sources.query(
+    data_source_id=data_source_id,
+    betas=["status-group-filters-2026-10-06"],
+    filter={"property": "Status", "status": {"group_equals": "In progress"}},
+)
+```
+
+This query matches every status option in the "In progress" group.
+[Status group filters beta](https://developers.notion.com/reference/filter-data-source-entries#status-group-filters-beta)
+
+Pass each flag by its full name and revision date. The API checks whether each
+flag is valid.
+[Beta versions](https://developers.notion.com/reference/versioning#beta-versions)
+
 ### Handling errors
 
 If the API returns an unsuccessful response, an `APIResponseError` will be raised.
