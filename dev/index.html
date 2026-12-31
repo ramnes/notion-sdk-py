@@ -341,6 +341,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#per-request-beta-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Per-request beta flags
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#handling-errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1067,6 +1078,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#per-request-beta-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Per-request beta flags
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#handling-errors" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1344,6 +1366,21 @@ which parameters go in the path, query, or body.</p>
     <span class="p">}</span>
 <span class="p">)</span>
 </code></pre></div>
+<h3 id="per-request-beta-flags">Per-request beta flags</h3>
+<p>Pass <code>betas</code> to an endpoint method to opt that call into one or more API betas.
+The SDK sends the flags in one comma-separated <code>Notion-Beta</code> header. Omitting
+<code>betas</code> or passing an empty list sends no beta header.</p>
+<div class="highlight"><pre><span></span><code><span class="n">notion</span><span class="o">.</span><span class="n">data_sources</span><span class="o">.</span><span class="n">query</span><span class="p">(</span>
+    <span class="n">data_source_id</span><span class="o">=</span><span class="n">data_source_id</span><span class="p">,</span>
+    <span class="n">betas</span><span class="o">=</span><span class="p">[</span><span class="s2">"status-group-filters-2026-10-06"</span><span class="p">],</span>
+    <span class="nb">filter</span><span class="o">=</span><span class="p">{</span><span class="s2">"property"</span><span class="p">:</span> <span class="s2">"Status"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"group_equals"</span><span class="p">:</span> <span class="s2">"In progress"</span><span class="p">}},</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>This query matches every status option in the "In progress" group.
+<a href="https://developers.notion.com/reference/filter-data-source-entries#status-group-filters-beta">Status group filters beta</a></p>
+<p>Pass each flag by its full name and revision date. The API checks whether each
+flag is valid.
+<a href="https://developers.notion.com/reference/versioning#beta-versions">Beta versions</a></p>
 <h3 id="handling-errors">Handling errors</h3>
 <p>If the API returns an unsuccessful response, an <code>APIResponseError</code> will be raised.</p>
 <p>The error contains properties from the response, and the most helpful is <code>code</code>.
