@@ -47,6 +47,7 @@ from notion_client.errors import (
     UnknownHTTPResponseError,
     validate_request_path,
 )
+from notion_client.helpers import decode_query_lists
 from notion_client.logging import make_console_logger
 from notion_client.typing import SyncAsync
 
@@ -169,6 +170,7 @@ class BaseClient:
         auth: Optional[Union[str, Dict[str, str]]] = None,
         custom_headers: Optional[Dict[str, str]] = None,
     ) -> Request:
+        query = decode_query_lists(query)
         headers = httpx.Headers(custom_headers)
         if auth:
             if isinstance(auth, dict):

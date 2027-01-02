@@ -216,6 +216,34 @@ def test_build_request_with_auth():
     assert "/test" in str(request.url)
 
 
+@pytest.mark.parametrize(
+    "value, sent",
+    [
+        ("f%5C%5C%3Ap", "f\\\\:p"),
+        ("f\\\\:p", "f\\\\:p"),
+        ("title", "title"),
+        ("Discount %", "Discount %"),
+        ("20%Basic", "20%Basic"),
+    ],
+)
+def test_filter_properties_are_not_encoded_twice(value, sent):
+    """Property IDs come percent-encoded in responses and can be passed as-is."""
+    client = Client()
+    filter_properties = [value, "Status"]
+    with patch.object(client.client, "send", return_value=success_response()) as send:
+        client.data_sources.query("id", filter_properties=filter_properties)
+
+    url = send.call_args[0][0].url
+    assert url.params.get_list("filter_properties") == [sent, "Status"]
+    assert filter_properties == [value, "Status"]
+
+
+def test_build_request_only_decodes_strings_in_query_lists():
+    client = Client()
+    request = client._build_request("GET", "x", query={"a": [1, "%3A"], "b": "%3A"})
+    assert request.url.params.multi_items() == [("a", "1"), ("a", ":"), ("b", "%3A")]
+
+
 def test_parse_response_with_json_decode_error_in_error_response():
     """Test that JSON decode errors in error responses are handled properly."""
     client = Client()

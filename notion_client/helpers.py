@@ -11,7 +11,7 @@ from typing import (
     List,
     Optional,
 )
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 from uuid import UUID
 
 
@@ -26,6 +26,32 @@ def pick(base: Dict[Any, Any], *keys: str) -> Dict[Any, Any]:
             continue
         result[key] = value
     return result
+
+
+def decode_query_lists(query: Optional[Dict[Any, Any]]) -> Optional[Dict[Any, Any]]:
+    """Return the query with percent-encoded strings decoded in its list values.
+
+    The API returns property IDs already percent-encoded. `httpx` encodes query
+    values, so an ID passed as-is in `filter_properties` would be encoded twice.
+    """
+    if not isinstance(query, dict):
+        return query
+    return {
+        key: [_decode_query_value(item) for item in value]
+        if isinstance(value, (list, tuple))
+        else value
+        for key, value in query.items()
+    }
+
+
+def _decode_query_value(value: Any) -> Any:
+    if not isinstance(value, str):
+        return value
+    try:
+        return unquote(value, errors="strict")
+    except UnicodeDecodeError:
+        # Not percent-encoded, e.g. a property named "20%Basic"
+        return value
 
 
 def get_endpoint_request_options(kwargs: Dict[Any, Any]) -> Dict[str, Any]:
